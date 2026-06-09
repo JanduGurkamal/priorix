@@ -23,6 +23,8 @@
 # database
 /dev.db
 /dev.db-journal
+/storage/*.db
+/storage/*.db-journal
 
 # misc
 .DS_Store

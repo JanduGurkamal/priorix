@@ -1,28 +1,13 @@
-import path from "path";
 import { PrismaClient } from "@prisma/client";
-import { PrismaBetterSqlite3 } from "@prisma/adapter-better-sqlite3";
 
-const globalForPrisma = globalThis as unknown as { prisma: PrismaClient };
-
-function resolveDatabaseUrl(): string {
-  const url = process.env.DATABASE_URL ?? "file:./dev.db";
-  if (!url.startsWith("file:")) return url;
-
-  const dbPath = url.replace(/^file:/, "");
-  if (path.isAbsolute(dbPath)) return url;
-
-  const absolutePath = path.resolve(process.cwd(), dbPath);
-  return `file:${absolutePath}`;
-}
+const globalForPrisma = globalThis as unknown as { prisma: PrismaClient | undefined };
 
 function createPrismaClient() {
-  const url = resolveDatabaseUrl();
-  const adapter = new PrismaBetterSqlite3({ url });
-  return new PrismaClient({ adapter });
+  return new PrismaClient({
+    log: process.env.NODE_ENV === "development" ? ["error", "warn"] : ["error"],
+  });
 }
 
 export const prisma = globalForPrisma.prisma ?? createPrismaClient();
 
-if (process.env.NODE_ENV !== "production") {
-  globalForPrisma.prisma = prisma;
-}
+globalForPrisma.prisma = prisma;

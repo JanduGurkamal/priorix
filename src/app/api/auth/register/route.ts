@@ -35,7 +35,12 @@ export async function POST(request: NextRequest) {
       success: true,
       user: { id: user.id, name: user.name, email: user.email },
     });
-  } catch {
-    return NextResponse.json({ error: "Registration failed" }, { status: 500 });
+  } catch (error) {
+    console.error("[register]", error);
+    const message =
+      error instanceof Error && process.env.NODE_ENV === "development"
+        ? error.message
+        : "Registration failed";
+    return NextResponse.json({ error: message }, { status: 500 });
   }
 }

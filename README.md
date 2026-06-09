@@ -19,12 +19,13 @@ Premium AI-powered task prioritization and personal growth platform.
 - Framer Motion
 - Recharts
 - Zustand (client state with persistence)
-- Prisma + SQLite (schema ready for backend migration)
+- Prisma + PostgreSQL (Neon on Vercel)
 
 ## Getting Started
 
 ```bash
 npm install
+# Set DATABASE_URL in .env to a PostgreSQL connection string (Neon free tier works)
 npm run db:migrate   # first time only
 npm run dev
 ```
@@ -37,7 +38,7 @@ Email/password accounts (no SSO):
 
 - **Register** at `/register` — creates your account with an empty personal workspace
 - **Sign in** at `/login`
-- All app routes are protected; each user has isolated tasks, categories, and analytics in SQLite
+- All app routes are protected; each user has isolated tasks, categories, and analytics in PostgreSQL
 - **Sign out** from the sidebar or mobile menu
 
 ## Environment Variables
@@ -48,23 +49,26 @@ Copy `.env.example` to `.env`:
 cp .env.example .env
 ```
 
-- `DATABASE_URL` — SQLite database file (`file:./dev.db` → stored at project root as `dev.db`)
+- `DATABASE_URL` — PostgreSQL connection string (use [Neon](https://neon.tech) free tier for local + production)
 
-### Database location
-
-Your data lives in a **SQLite** file:
-
-```
-e:\Track\dev.db
-```
-
-Browse and edit it visually:
+Browse data visually:
 
 ```bash
 npm run db:studio
 ```
 
 Each user account has isolated tasks, categories, time logs, and settings stored in SQL tables (`User`, `Task`, `Category`, `TimeLog`, etc.).
+
+## Deploy to Vercel
+
+SQLite does **not** work on Vercel/serverless. Use PostgreSQL:
+
+1. In the Vercel project, go to **Storage** → add **Neon** (or link an existing Neon database)
+2. Set environment variables:
+   - `DATABASE_URL` — use the **pooled** connection string from Neon (`*-pooler.*.neon.tech`)
+   - `AUTH_SECRET` — generate with `openssl rand -base64 32`
+   - `OPENAI_API_KEY` — optional
+3. Redeploy — the build runs `prisma migrate deploy` to create tables automatically
 - `AUTH_SECRET` — Required for sessions (generate with `openssl rand -base64 32`)
 - `OPENAI_API_KEY` — Optional, enables live AI coaching
 

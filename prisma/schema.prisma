@@ -1,0 +1,129 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+model User {
+  id            String   @id @default(cuid())
+  name          String
+  email         String   @unique
+  passwordHash  String
+  preferences   String   @default("{}")
+  level         Int      @default(1)
+  xp            Int      @default(0)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  categories       Category[]
+  tasks            Task[]
+  productivityLogs ProductivityLog[]
+  timeLogs         TimeLog[]
+  achievements     UserAchievement[]
+}
+
+model Category {
+  id          String   @id @default(cuid())
+  name        String
+  icon        String   @default("Folder")
+  color       String   @default("#8b5cf6")
+  description String   @default("")
+  userId      String
+  createdAt   DateTime @default(now())
+
+  user  User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tasks Task[]
+}
+
+model Task {
+  id               String    @id @default(cuid())
+  title            String
+  description      String    @default("")
+  categoryId       String
+  userId           String
+  status           String    @default("pending")
+  priority         String    @default("medium")
+  urgency          Int       @default(3)
+  impact           Int       @default(3)
+  difficulty       Int       @default(3)
+  energyRequired   Int       @default(3)
+  estimatedMinutes Int       @default(60)
+  dueDate          DateTime?
+  completedAt      DateTime?
+  tags             String    @default("[]")
+  focusScore       Int       @default(0)
+  aiRecommendation String    @default("schedule_later")
+  blocksOtherTasks Boolean   @default(false)
+  manualOrder      Int       @default(0)
+  notes            String    @default("")
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+
+  category Category  @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  user     User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  subtasks Subtask[]
+  timeLogs TimeLog[]
+}
+
+model Subtask {
+  id        String  @id @default(cuid())
+  taskId    String
+  title     String
+  completed Boolean @default(false)
+
+  task Task @relation(fields: [taskId], references: [id], onDelete: Cascade)
+}
+
+model TimeLog {
+  id        String   @id @default(cuid())
+  userId    String
+  taskId    String
+  minutes   Int
+  note      String   @default("")
+  date      String
+  source    String   @default("manual")
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  task Task @relation(fields: [taskId], references: [id], onDelete: Cascade)
+}
+
+model ProductivityLog {
+  id                String   @id @default(cuid())
+  userId            String
+  date              String
+  tasksCompleted    Int      @default(0)
+  totalFocusScore   Int      @default(0)
+  productivityScore Int      @default(0)
+  streakCount       Int      @default(0)
+  notes             String   @default("")
+  createdAt         DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, date])
+}
+
+model Achievement {
+  id          String @id @default(cuid())
+  title       String
+  description String
+  icon        String
+  xpReward    Int    @default(50)
+
+  users UserAchievement[]
+}
+
+model UserAchievement {
+  id            String    @id @default(cuid())
+  userId        String
+  achievementId String
+  unlockedAt    DateTime?
+
+  user        User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  achievement Achievement @relation(fields: [achievementId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, achievementId])
+}
